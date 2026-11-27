@@ -308,7 +308,7 @@ private fun ExpressiveTrack(
                     )
                 )
 
-                if (energy > 0f && particlesEnabled) {
+                if (energy > 0f) {
                     drawPath(
                         path = activeTrackPath,
                         brush = Brush.horizontalGradient(
@@ -324,45 +324,47 @@ private fun ExpressiveTrack(
                         alpha = energy
                     )
 
-                    val particleClipLeft = activeRect.left.coerceAtLeast(0f)
-                    val particleClipRight = activeRect.right.coerceAtMost(size.width)
-                    clipPath(activeTrackPath) {
-                        particles.forEach { animatedParticle ->
-                            val particle = animatedParticle.particle
-                            val progress =
-                                (
-                                    animatedParticle.progress * particleSpeed +
-                                        particle.phase +
-                                        particle.phaseJitter
-                                    ) % 1f
-                            val x =
-                                if (isRtl) {
-                                    size.width * progress
-                                } else {
-                                    size.width * (1f - progress)
-                                }
-                            if (x in particleClipLeft..particleClipRight) {
-                                val fadeIn = (progress / 0.06f).coerceIn(0f, 1f)
-                                val fadeOut = ((1f - progress) / 0.06f).coerceIn(0f, 1f)
-                                val alpha =
-                                    min(fadeIn, fadeOut) *
-                                        particle.brightness *
-                                        (0.6f + 0.4f * energy) *
-                                        animatedParticle.visibility
-                                val center =
-                                    Offset(x, particle.yFraction * size.height)
-                                val radius = 1.5.dp.toPx() * particle.brightness
+                    if (particlesEnabled) {
+                        val particleClipLeft = activeRect.left.coerceAtLeast(0f)
+                        val particleClipRight = activeRect.right.coerceAtMost(size.width)
+                        clipPath(activeTrackPath) {
+                            particles.forEach { animatedParticle ->
+                                val particle = animatedParticle.particle
+                                val progress =
+                                    (
+                                        animatedParticle.progress * particleSpeed +
+                                            particle.phase +
+                                            particle.phaseJitter
+                                        ) % 1f
+                                val x =
+                                    if (isRtl) {
+                                        size.width * progress
+                                    } else {
+                                        size.width * (1f - progress)
+                                    }
+                                if (x in particleClipLeft..particleClipRight) {
+                                    val fadeIn = (progress / 0.06f).coerceIn(0f, 1f)
+                                    val fadeOut = ((1f - progress) / 0.06f).coerceIn(0f, 1f)
+                                    val alpha =
+                                        min(fadeIn, fadeOut) *
+                                            particle.brightness *
+                                            (0.6f + 0.4f * energy) *
+                                            animatedParticle.visibility
+                                    val center =
+                                        Offset(x, particle.yFraction * size.height)
+                                    val radius = 1.5.dp.toPx() * particle.brightness
 
-                                drawCircle(
-                                    color = Color.White.copy(alpha = alpha * 0.3f),
-                                    radius = radius * 2.4f,
-                                    center = center
-                                )
-                                drawCircle(
-                                    color = Color.White.copy(alpha = alpha),
-                                    radius = radius,
-                                    center = center
-                                )
+                                    drawCircle(
+                                        color = Color.White.copy(alpha = alpha * 0.3f),
+                                        radius = radius * 2.4f,
+                                        center = center
+                                    )
+                                    drawCircle(
+                                        color = Color.White.copy(alpha = alpha),
+                                        radius = radius,
+                                        center = center
+                                    )
+                                }
                             }
                         }
                     }

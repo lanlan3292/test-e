@@ -7,11 +7,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ColorFilter
@@ -43,6 +42,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
+            val isDarkTheme = androidx.compose.foundation.isSystemInDarkTheme()
             var trackHeightText by remember { mutableStateOf("40") }
             var particleCountText by remember { mutableStateOf("22") }
             var segmentCountText by remember { mutableStateOf("0") }
@@ -52,7 +52,13 @@ class MainActivity : ComponentActivity() {
             val particleCount = particleCountText.toIntOrNull()?.coerceIn(0, 100) ?: 22
             val segmentCount = segmentCountText.toIntOrNull()?.coerceAtLeast(0) ?: 0
             val sliderSteps = if (segmentCount > 0) (segmentCount - 1).coerceAtLeast(0) else 0
-            MaterialTheme {
+            MaterialTheme(
+                colorScheme = if (isDarkTheme) {
+                    androidx.compose.material3.darkColorScheme()
+                } else {
+                    androidx.compose.material3.lightColorScheme()
+                }
+            ) {
                 key(sliderSteps) {
                     val sliderState = rememberSliderState(value = .50f, steps = sliderSteps)
                     val interactionSource = remember { MutableInteractionSource() }
@@ -63,7 +69,13 @@ class MainActivity : ComponentActivity() {
                     val officialInsetIcons = insetIconStyle == 2
                     val sliderValue = sliderState.value
                     Surface(Modifier.fillMaxSize()) {
-                    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                    Column(
+                        Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(18.dp),
+                    ) {
                         Text("${(sliderValue)}", style = MaterialTheme.typography.displaySmall)
                         TextField(
                             value = trackHeightText,
