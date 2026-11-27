@@ -1,5 +1,6 @@
 package com.lanlan3292.material3.extension
 
+import android.animation.ValueAnimator
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -13,7 +14,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -208,11 +211,12 @@ private fun ExpressiveTrack(
     val visibleParticleCount =
         if (particleLevel > 0f) ceil(particleLevel).toInt().coerceAtMost(maxParticleCount) else 0
     val particleSpeed = (3f * fraction - 1f).coerceIn(0.35f, 2f)
+    val particlesEnabled = enabled && ValueAnimator.areAnimatorsEnabled()
     val sliderParticles = remember(maxParticleCount) {
         buildSliderParticles(maxParticleCount)
     }
     val particles = buildList {
-        repeat(if (enabled) visibleParticleCount else 0) { index ->
+        repeat(if (particlesEnabled) visibleParticleCount else 0) { index ->
             key(index) {
                 val particle = sliderParticles[index]
                 val durationMillis =
@@ -304,7 +308,7 @@ private fun ExpressiveTrack(
                     )
                 )
 
-                if (energy > 0f) {
+                if (energy > 0f && particlesEnabled) {
                     drawPath(
                         path = activeTrackPath,
                         brush = Brush.horizontalGradient(
